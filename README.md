@@ -6,7 +6,7 @@ This repository reproduces the CUB-200-2011 results in the paper and can be adap
 
 ## 1. Requirements
 
-- Linux with an NVIDIA GPU. The paper's runs used an RTX 4080 (16 GB) and A40s. Training reads cached features, so 16 GB of GPU memory is plenty.
+- Linux with an NVIDIA GPU. Training reads cached features which is computed once for the dataset, so 16 GB of GPU memory is plenty.
 - [uv](https://docs.astral.sh/uv/) for the Python environment.
 - About 40 GB of disk: 1.2 GB for CUB, 0.3 GB for the DINOv3 weights, and about 18 GB for each of the two feature caches.
 - A Hugging Face account, because the DINOv3 weights are gated.
@@ -80,7 +80,7 @@ uv run python scripts/extract_features.py --config box_kp     dataset.root=$HOME
 uv run python scripts/extract_features.py --config boxfree_kp dataset.root=$HOME/data/CUB_200_2011
 ```
 
-Each takes about 5 minutes on an RTX 4080. The backbone, revision, resolution, and cropping are read from the config's `cache` block, so the cache is written exactly where training will look for it:
+Each takes about 5 minutes on a modern NVIDIA GPU. The backbone, revision, resolution, and cropping are read from the config's `cache` block, so the cache is written exactly where training will look for it:
 
 ```
 cache/cub200_facebook-dinov3-vitb16-pretrain-lvd1689m_512_bbox/
@@ -103,7 +103,7 @@ To keep the cache somewhere else, pass `cache.root=/path/to/cache` to every comm
 uv run python scripts/train.py --config-name boxfree_prior_kp seed=0
 ```
 
-This trains the paper's headline model, the box-free foreground target plus the Gaussian spatial prior with keypoint alignment. Stage 1 trains the concept path for 10 epochs and Stage 2 trains everything jointly for 90 more, which takes about 8 minutes on an RTX 4080. Everything goes to `output_dir`, which defaults to `outputs/<config name>/seed<seed>`:
+This trains the paper's headline model, the box-free foreground target plus the Gaussian spatial prior with keypoint alignment. Stage 1 trains the concept path for 10 epochs and Stage 2 trains everything jointly for 90 more, which takes about 8 minutes on a modern NVIDIA GPU. Everything goes to `output_dir`, which defaults to `outputs/<config name>/seed<seed>`:
 
 | File | Contents |
 |---|---|
@@ -266,6 +266,15 @@ sbatch --array=0-$((N-1)) --partition=<partition> --gres=gpu:1 --time=00:45:00 \
     experiments/slurm_array.sbatch experiments/manifests/budget.tsv
 ```
 
+Slurm is not required. The `run.py` commands above already run every row of a manifest in order on one GPU. On a machine with several GPUs, `experiments/run_local.sh` gives each GPU its own share of the runs, so they run in parallel:
+
+```bash
+bash experiments/run_local.sh experiments/manifests/budget.tsv            # every GPU nvidia-smi lists
+GPUS=0,1 bash experiments/run_local.sh experiments/manifests/main.tsv     # only GPUs 0 and 1
+```
+
+Each run writes its log to `logs/<manifest>_<index>.log`. Trailing `key=value` arguments are passed to every run, as with `run.py`. Finished steps are skipped, so after a failure you can rerun the same command and only the missing runs will execute. With one GPU this is the same as calling `run.py` directly.
+
 Retraining is deterministic on a given GPU and software stack. Rerunning `boxfree_prior_kp` seed 0 reproduced the original run's loss at every epoch and every test metric exactly. Different GPUs or library versions can shift results slightly, and the three-seed spread of the headline model (about 0.1 top-1 and 0.4 pointing) is a fair yardstick.
 
 ## 10. Adapting PF-CBM to another dataset
@@ -401,11 +410,8 @@ src/pfcbm/
   experiment.py     config loading, cache and model construction shared by all scripts
 scripts/            extract_features, train, evaluate, calibrate, build_pseudo_keypoints,
                     visualize_grounding, build_concept_part_map
-experiments/        run.py, manifests/, slurm_array.sbatch
+experiments/        run.py, manifests/, slurm_array.sbatch, run_local.sh
 analysis/           consolidate, plot_budget, visualize_budget_grid
 tests/
 ```
 
-## 12. Provenance
-
-This repository was created from `selfground-cbm` at commit `d5f4151` (tag `pre-migration`), keeping only the code the paper depends on.

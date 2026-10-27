@@ -11,3 +11,6 @@ outputs/
 results/
 logs/
 wandb/
+
+# Local agent tooling
+.trail/
