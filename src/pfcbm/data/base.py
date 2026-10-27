@@ -51,12 +51,14 @@ class ConceptDataset(ABC):
 
     # --- Optional spatial supervision -------------------------------------
 
-    def get_part_keypoints(
-        self, idx: int
-    ) -> Dict[str, Tuple[float, float, bool]]:
+    def get_part_keypoints(self, idx: int):
+        """Return raw part keypoints, a ``[K, 3]`` float array of
+        ``(x, y, visible)`` in original-image pixels, in a fixed part order."""
         raise NotImplementedError
 
     def get_bbox(self, idx: int) -> Tuple[float, float, float, float]:
+        """Return the object box ``(x1, y1, x2, y2)`` in pixels. Datasets
+        without boxes should return the full image ``(0, 0, width, height)``."""
         raise NotImplementedError
 
     # --- Optional helpers -------------------------------------------------
