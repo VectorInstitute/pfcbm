@@ -1,0 +1,12 @@
+# Paper Table 1 (CUB-200-2011 test). Rows reported as three-seed means use seeds 0,1,2.
+# id	config	seeds	overrides
+box_kp	box_kp	0
+box_prior_kp	box_prior_kp	0
+box_prior	box_prior	0,1,2
+boxfree_kp	boxfree_kp	0
+boxfree_tight_kp	boxfree_tight_kp	0
+boxfree_prior_kp	boxfree_prior_kp	0,1,2
+boxfree_prior	boxfree_prior	0,1,2
+boxfree	boxfree	0
+boxfree_pseudokp	boxfree_pseudokp	0
+boxfree_tight_pseudokp	boxfree_tight_pseudokp	0

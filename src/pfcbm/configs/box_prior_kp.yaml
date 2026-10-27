@@ -1,0 +1,8 @@
+# Box foreground target plus the learnable Gaussian spatial prior, with
+# per-image keypoint alignment. Paper Table 1 "Spatial prior, box, kp align".
+defaults:
+  - base
+  - _self_
+name: box_prior_kp
+model:
+  spatial_prior: true

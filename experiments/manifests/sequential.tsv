@@ -1,0 +1,6 @@
+# Paper Table 3: joint vs sequential at 312 and 112 concepts.
+# Joint-312 is boxfree_prior_kp seed 0 in main.tsv.
+# id	config	seeds	overrides
+seq_312	boxfree_prior_kp_seq	0
+joint_112	boxfree_prior_kp_cbm112	0
+seq_112	boxfree_prior_kp_seq_cbm112	0

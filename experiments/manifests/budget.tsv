@@ -1,0 +1,9 @@
+# Paper Table 2 / Figure 2a: annotation budget on the box-free spatial prior.
+# Budget 0 and 1 are boxfree_prior and boxfree_prior_kp in main.tsv.
+# id	config	seeds	overrides
+af0.005	boxfree_prior_kp	0,1,2	trainer.alignment_fraction=0.005
+af0.01	boxfree_prior_kp	0,1,2	trainer.alignment_fraction=0.01
+af0.05	boxfree_prior_kp	0,1,2	trainer.alignment_fraction=0.05
+af0.10	boxfree_prior_kp	0,1,2	trainer.alignment_fraction=0.10
+af0.25	boxfree_prior_kp	0,1,2	trainer.alignment_fraction=0.25
+af0.50	boxfree_prior_kp	0,1,2	trainer.alignment_fraction=0.50

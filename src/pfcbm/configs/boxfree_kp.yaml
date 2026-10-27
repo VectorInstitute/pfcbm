@@ -1,0 +1,11 @@
+# Box-free: full-image cache and a PCA-derived foreground target, with
+# per-image keypoint alignment and no spatial prior. Paper Table 1
+# "Box-free + PCA"; also the prior-off / alignment-on localization arm.
+defaults:
+  - base
+  - _self_
+name: boxfree_kp
+cache:
+  bbox_crop: false
+trainer:
+  fg_target: pca_prior

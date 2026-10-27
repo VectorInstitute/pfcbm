@@ -1,0 +1,6 @@
+# Baseline: box-derived foreground target, per-image keypoint alignment,
+# no spatial prior. Paper Table 1 "Baseline (box + kp)".
+defaults:
+  - base
+  - _self_
+name: box_kp

@@ -1,0 +1,13 @@
+# Box-free, aligning part centroids to pseudo-keypoints (k-means part
+# prototypes on PCA-weighted patches, relabeled to named parts by Hungarian
+# matching) instead of ground-truth keypoints. Paper Table 1 "Replace:
+# pseudo-kp". Build the pseudo-keypoints first:
+#   python scripts/build_pseudo_keypoints.py --config boxfree_pseudokp
+defaults:
+  - boxfree_kp
+  - _self_
+name: boxfree_pseudokp
+trainer:
+  alignment_target: pseudo_keypoints
+  pseudo_keypoints:
+    tag: pca

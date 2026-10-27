@@ -1,0 +1,98 @@
+# Shared settings for every PF-CBM experiment on CUB-200-2011.
+#
+# Experiment configs inherit this file and override only what differs. Paths
+# are never absolute: cache.root and output_dir are relative to the working
+# directory and can be overridden on the command line, and dataset.root is
+# mandatory wherever raw images are read (it is not read during training).
+name: ???                  # set by each experiment config
+seed: 0
+output_dir: outputs/${name}/seed${seed}
+
+dataset:
+  name: cub200
+  root: ???                # path to CUB_200_2011; pass dataset.root=... when needed
+  concept_subset: null     # null for all 312 attributes, or cbm112
+
+cache:
+  root: cache
+  backbone: facebook/dinov3-vitb16-pretrain-lvd1689m
+  revision: 5931719e67bbdb9737e363e781fb0c67687896bc  # HF commit used for the paper
+  resolution: 512          # 32x32 patches at patch_size=16
+  bbox_crop: true          # true: crop to the padded bird box; false: full image
+
+model:
+  feat_dim: 768            # DINOv3 ViT-B
+  num_attributes: 312
+  num_classes: 200
+  num_parts: 12
+  num_global_tokens: 1     # one global query for has_size / has_shape concepts
+  d_attn: 384
+  gate_hidden: 256
+  patch_grid: 32
+  spatial_prior: false     # learnable Gaussian prior on part attention
+  prior_sigma_init: 5.0    # initial prior std, patch units
+
+trainer:
+  mode: joint              # joint, or sequential (classifier-only Stage 2)
+  batch_size: 256
+  num_workers: 0
+  grad_clip: 1.0
+  log_every: 10
+  checkpoint_every: 10     # periodic Stage 2 checkpoint every N epochs
+  fg_target: bbox          # bbox, or pca_prior (box-free foreground target)
+  alignment_target: merged_gt  # merged_gt, or pseudo_keypoints
+  # Fraction of training images whose keypoints supervise the centroid
+  # alignment loss. The same subset seeds the spatial prior means.
+  alignment_fraction: 1.0
+  pca_prior:
+    max_fit_patches: 100000
+    fit_q: 5
+    random_seed: 0
+    center_fraction: 0.5
+    object_quantile: 0.75
+    temperature: 0.5
+    smooth_kernel: 3
+    batch_size: 128
+    eps: 1.0e-6
+  pseudo_keypoints:
+    tag: null              # file tag in the cache; set by pseudo-keypoint configs
+    max_fit_patches: 200000
+    random_seed: 0
+    num_init: 5
+    kmeans_batch_size: 4096
+    assign_batch_size: 32
+    min_patch_weight: 1.0e-3
+    eps: 1.0e-6
+  stage1:
+    epochs: 10
+    lr: 3.0e-4
+    weight_decay: 0.01
+    concept: 1.0
+    fg: 0.5
+    alignment: 0.5         # centroid alignment to per-image keypoints
+    entropy: 0.01
+  stage2:
+    epochs: 90
+    backbone_lr: 3.0e-5
+    classifier_lr: 3.0e-4
+    weight_decay: 0.01
+    cls: 1.0
+    concept: 1.0
+    fg: 0.5
+    alignment: 0.5
+    entropy: 0.01
+  stage2_seq:              # used only when mode=sequential
+    epochs: 90
+    lr: 3.0e-4
+    weight_decay: 0.01
+    cls: 1.0
+
+logging:
+  use_wandb: false
+
+hydra:
+  run:
+    dir: ${output_dir}
+  output_subdir: null
+  job:
+    chdir: false

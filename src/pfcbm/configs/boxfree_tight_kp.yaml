@@ -1,0 +1,13 @@
+# As boxfree_kp with a stricter PCA foreground target (smaller center
+# region, higher object quantile, sharper sigmoid, no smoothing). Paper
+# Table 1 "Box-free + tight PCA".
+defaults:
+  - boxfree_kp
+  - _self_
+name: boxfree_tight_kp
+trainer:
+  pca_prior:
+    center_fraction: 0.4
+    object_quantile: 0.88
+    temperature: 0.3
+    smooth_kernel: 1

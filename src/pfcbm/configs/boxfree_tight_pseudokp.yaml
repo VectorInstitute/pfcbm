@@ -1,0 +1,12 @@
+# As boxfree_pseudokp with the stricter PCA foreground target used both for
+# the gate and for weighting patches when fitting the prototypes. Paper
+# Table 1 "Replace: pseudo-kp tight". Build the pseudo-keypoints first:
+#   python scripts/build_pseudo_keypoints.py --config boxfree_tight_pseudokp
+defaults:
+  - boxfree_tight_kp
+  - _self_
+name: boxfree_tight_pseudokp
+trainer:
+  alignment_target: pseudo_keypoints
+  pseudo_keypoints:
+    tag: pca_tight

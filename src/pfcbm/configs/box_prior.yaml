@@ -1,0 +1,12 @@
+# As box_prior_kp but with the alignment loss off: the prior means are
+# initialized from mean training keypoints and no per-image keypoint is used.
+# Paper Table 1 "Spatial prior, box, no kp align".
+defaults:
+  - box_prior_kp
+  - _self_
+name: box_prior
+trainer:
+  stage1:
+    alignment: 0.0
+  stage2:
+    alignment: 0.0

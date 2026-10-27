@@ -1,0 +1,10 @@
+# Sequential training on the 112-attribute subset. Paper Table 3
+# "Sequential-112".
+defaults:
+  - boxfree_prior_kp_seq
+  - _self_
+name: boxfree_prior_kp_seq_cbm112
+dataset:
+  concept_subset: cbm112
+model:
+  num_attributes: 112

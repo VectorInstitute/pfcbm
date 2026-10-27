@@ -1,0 +1,10 @@
+# Headline model on the 112-attribute subset of Koh et al. (2020).
+# Paper Table 3 "Joint-112".
+defaults:
+  - boxfree_prior_kp
+  - _self_
+name: boxfree_prior_kp_cbm112
+dataset:
+  concept_subset: cbm112
+model:
+  num_attributes: 112

@@ -1,0 +1,8 @@
+# Headline model trained sequentially: Stage 2 freezes the concept path and
+# trains only the classifier. Paper Table 3 "Sequential-312".
+defaults:
+  - boxfree_prior_kp
+  - _self_
+name: boxfree_prior_kp_seq
+trainer:
+  mode: sequential

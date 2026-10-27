@@ -1,0 +1,10 @@
+# Headline model: box-free PCA foreground target, learnable Gaussian spatial
+# prior, and per-image keypoint alignment. Paper Table 1 "Box-free + prior,
+# kp align (ours)". The annotation-budget sweep runs this config with
+# trainer.alignment_fraction < 1.
+defaults:
+  - boxfree_kp
+  - _self_
+name: boxfree_prior_kp
+model:
+  spatial_prior: true

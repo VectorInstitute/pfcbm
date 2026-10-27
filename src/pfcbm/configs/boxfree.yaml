@@ -1,0 +1,12 @@
+# Box-free with no spatial prior and no keypoint alignment: no part
+# supervision of any kind. Paper Table 1 "Ablation: no prior, no kp"; also
+# the prior-off / alignment-off localization arm.
+defaults:
+  - boxfree_kp
+  - _self_
+name: boxfree
+trainer:
+  stage1:
+    alignment: 0.0
+  stage2:
+    alignment: 0.0

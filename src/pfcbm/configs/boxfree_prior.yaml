@@ -1,0 +1,12 @@
+# As boxfree_prior_kp with the alignment loss off. The only keypoint
+# information is the dataset-mean initialization of the prior. Paper Table 1
+# "Box-free + prior, no kp align" and the zero-budget point of the sweep.
+defaults:
+  - boxfree_prior_kp
+  - _self_
+name: boxfree_prior
+trainer:
+  stage1:
+    alignment: 0.0
+  stage2:
+    alignment: 0.0
