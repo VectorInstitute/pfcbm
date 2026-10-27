@@ -99,8 +99,15 @@ def main() -> None:
         for i, r in enumerate(runs):
             print(f"{i}\t{r.id}\tseed{r.seed}\t{r.config}\t{' '.join(r.overrides)}")
         return
+    failed = []
     for r in [runs[args.run]] if args.run is not None else runs:
-        execute(r, args.overrides, args.dry_run)
+        try:
+            execute(r, args.overrides, args.dry_run)
+        except subprocess.CalledProcessError:
+            print(f"FAILED {r.output_dir}", flush=True)
+            failed.append(r.output_dir)
+    if failed:
+        sys.exit(f"{len(failed)} run(s) failed: " + ", ".join(failed))
 
 
 if __name__ == "__main__":
