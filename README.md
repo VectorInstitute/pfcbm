@@ -1,8 +1,8 @@
-# PF-CBM
+# PF-CBM - Part Factorized Concept Bottelneck Model
 
 PF-CBM is a concept bottleneck model that ties every concept to a named object part. A frozen DINOv3 backbone supplies patch features. A soft foreground gate decides which patches belong to the object, one attention query per part (optionally biased by a learnable Gaussian spatial prior) pools the patches for that part, and one global query pools the whole object. Each concept is predicted only from the token of the part it is assigned to, or from the global token, and a linear classifier reads the resulting concept probabilities.
 
-This repository reproduces the CUB-200-2011 results in the paper and can be adapted to other datasets. The sections below walk through setup, a first training run, editing configs, reproducing the paper, and building the concept-to-part mapping for a new dataset.
+This method was presented in our paper entitled [Spatially Grounded Concept Bottleneck Models via Part-Factorized Attention](https://arxiv.org/html/2606.04364v3) and can be adapted to other datasets. The sections below walk through setup, a first training run, editing configs, reproducing the paper, and building the concept-to-part mapping for a new dataset.
 
 ## 1. Requirements
 
@@ -387,7 +387,7 @@ Classes:
 <class list>
 ```
 
-Then review the draft. Delete concepts that are not visual (habitat, behaviour, provenance), that duplicate others, or that are class names in disguise ("looks like a Boeing 747"), since those leak the label into the bottleneck. Check that each part has enough concepts, and keep the `rationale` column as a record of the review.
+Next, review the draft. Delete concepts that are not visual (habitat, behaviour, provenance), that duplicate others, or that are class names in disguise ("looks like a Boeing 747"), since those leak the label into the bottleneck. Check that each part has enough concepts, and keep the `rationale` column as a record of the review.
 
 **Labelling concepts per image with a VLM**, when the dataset has class labels but no concept labels. Ask a VLM, image by image, whether each concept is present, and record its answer and confidence. A cheaper alternative is to have an expert or an LLM state which concepts each class has, and copy the class-level vector to every image of that class. That is reliable for fixed traits and wrong for traits that vary within a class. Either way:
 
